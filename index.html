@@ -15,7 +15,7 @@
 #top h1{font-size:1.75rem;margin-right:auto}
 .line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 #sum{padding:22px 0 14px;max-width:44em;color:var(--soft);font-size:1.06rem}
-#years{display:flex;gap:14px;margin-right:auto}#top h1:has(+ #years:not([hidden])){margin-right:0}#years a[aria-current]{color:var(--ink);font-weight:600;text-decoration:none}
+#years{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;border-bottom:2px solid var(--steel);border-radius:0;padding:0;cursor:pointer}#years option{font:400 16px var(--body)}
 .views{display:flex}
 .views button{background:none;border:1px solid var(--steel);margin-left:-1px;padding:7px 16px;min-height:42px}
 .views button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -77,7 +77,6 @@ dialog .cv{float:right;width:92px;height:auto;margin:0 0 10px 14px}
 td .au{display:none}
 @media(max-width:640px){.wrap{padding-inline:16px}#top{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:4px}#top h1{font-size:1.3rem}.line{gap:8px}#vw{order:3}
  #face{width:auto}#face button{flex:none;white-space:nowrap;padding-inline:9px;font-size:.92rem}
- #years{order:4;width:100%}
  .keys{flex-wrap:nowrap;overflow-x:auto;margin:4px -16px 0;padding:0 12px;scrollbar-width:none}.keys::-webkit-scrollbar{display:none}.keys button{flex:none}
  #sum{padding:16px 0 0;font-size:1rem}.shelf{grid-template-columns:1fr}.shelf .tag{padding:22px 0 4px;display:flex;gap:10px;align-items:baseline}.months .tag{padding:22px 0 4px}
  .months .shelf{grid-template-columns:1fr}
@@ -88,7 +87,7 @@ td .au{display:none}
 @media(max-height:480px){#top{position:static}}
 @media(prefers-reduced-motion:reduce){.spine{transition:none}}
 </style></head><body>
-<header id="top"><div class="wrap"><div class="line"><h1 id="ttl"></h1><nav id="years" aria-label="연도" hidden></nav>
+<header id="top"><div class="wrap"><div class="line"><h1 id="ttl"></h1>
  <div class="views" id="vw" role="group" aria-label="보는 방법"><button data-v="month">달마다</button><button data-v="genre">분야마다</button><button data-v="list">목록</button></div>
  <div class="views" id="face" role="group" aria-label="책 모양" hidden><button data-f="color">분야 색</button><button data-f="spine">책등</button><button data-f="cover">표지</button></div></div>
  <div class="keys" id="keys" role="group" aria-label="분야 골라 보기"></div></div></header>
@@ -110,6 +109,7 @@ sc.onerror=()=>document.querySelector("#sum").textContent=Y+".js 파일을 찾�
 function run(){
 const D=window.READING,$=s=>document.querySelector(s);
 document.title=$("#ttl").textContent=Y+"년의 책장";
+if(YS.length>1){const e=document.createElement("select");e.id="years";e.setAttribute("aria-label","연도 고르기");e.append(...YS.map(y=>new Option(y+"년",y,false,y===Y)));e.onchange=()=>{location.href="?y="+e.value};$("#ttl").replaceChildren(e,"의 책장")}
 const names=D.genres.map(g=>g[0]),col=Object.fromEntries(D.genres);
 const G=b=>col[b.genre]?b.genre:"미분류",color=g=>col[g]||"#8b979f";
 const order=g=>{const i=names.indexOf(g);return i<0?99:i};
@@ -172,6 +172,5 @@ function toTop(){scrollTo(0,0)}
 function pad(){const t=$('#top');document.documentElement.style.scrollPaddingTop=(getComputedStyle(t).position==='sticky'?t.offsetHeight+12:0)+'px'}
 function fromHash(){const b=by.find(x=>x.id===decodeURIComponent(location.hash.slice(1)));if(b)openBook(b)}
 draw();fromHash();spines();document.querySelectorAll("#face button").forEach(b=>b.onclick=()=>{face=b.dataset.f;draw()});document.fonts&&document.fonts.ready.then(fit);let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{fit();pad()},120)});addEventListener("hashchange",fromHash);
-if(YS.length>1){$("#years").hidden=false;$("#years").append(...YS.map(y=>el("a",{href:"?y="+y,"aria-current":y===Y?"page":null},y+"년")))}
 }
 </script></body></html>
