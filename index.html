@@ -36,7 +36,9 @@
 .slot{height:var(--h);margin-bottom:8px;display:flex;align-items:flex-end;position:relative}
 .spine{position:relative;width:37px;border:0;border-radius:2px 2px 0 0;padding:14px 0 5px;min-height:128px;max-height:272px;display:flex;justify-content:center;
  background:var(--c);color:var(--t);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);transition:transform .16s}
-.spine b{writing-mode:vertical-rl;text-orientation:upright;font:500 15px/1 var(--display);letter-spacing:-.36em;word-spacing:-.45em;white-space:nowrap;max-height:100%;overflow:hidden;padding-bottom:.5em}
+.spine b{display:flex;flex-direction:column;align-items:center;font:500 15px/1.06 var(--display)}
+.spine b span{display:block;height:1.06em;white-space:pre}.spine b span.sp{height:.4em}
+.spine.std{min-height:240px}
 .spine:hover,.spine:focus-visible{transform:translateY(-8px)}
 .spine.bought{padding-bottom:32px}.spine.bought::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
 .spine.rec::before{content:"";position:absolute;top:-18px;right:7px;width:9px;height:20px;background:var(--ink);clip-path:polygon(0 100%,0 0,50% 28%,100% 0,100% 100%)}
@@ -71,7 +73,7 @@ footer.wrap{padding-block:48px 64px}footer{color:var(--soft);font-size:.92rem}
 .spine.cover img{display:block;width:98px;height:152px;object-fit:contain;object-position:bottom}
 .spine.cover b{display:none}
 .spine.cover.none{background:var(--c);align-items:center;padding:8px;border-bottom:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
-.spine.cover.none b{display:block;writing-mode:horizontal-tb;letter-spacing:-.02em;word-spacing:0;white-space:normal;line-height:1.4;font-size:14px!important;padding:0}
+.spine.cover.none b{display:block;line-height:1.4;font-size:14px!important}.spine.cover.none b span{display:inline;white-space:normal}
 .spine.cover.bought::after{height:9px}
 dialog .cv{float:right;width:92px;height:auto;margin:0 0 10px 14px}
 td .au{display:none}
@@ -134,8 +136,10 @@ async function spines(){if(!window.SPINE_API)return;let j;try{j=await(await fetc
   i.onload=()=>{if(i.naturalHeight/i.naturalWidth>=3.5)IM[b.id]=i;r()};i.onerror=r;setTimeout(r,12000);i.src=x.s})}));
  $("#face [data-f=spine]").hidden=!Object.keys(IM).length;if(Object.keys(IM).length)showFace();draw()}
 function showFace(){$("#face").dataset.on=1;$("#face").hidden=view==="list"}
+function stack(b){const ch=[...b.title],em=ch.reduce((a,c)=>a+(c===" "?.4:1.06),0),z=Math.max(9.5,Math.min(15,(b.bought?224:246)/em));
+ return el("b",{style:`font-size:${z}px`},...ch.map(c=>el("span",{class:c===" "?"sp":null},c)))}
 function spine(b){const g=G(b),c=color(g),im=face==="spine"&&IM[b.id],cv=face==="cover",cu=cv&&META[b.id]&&ok(META[b.id].c)?META[b.id].c:"";
- const s=el("button",{class:"spine"+(im?" photo":"")+(cv?" cover"+(cu?"":" none"):"")+(b.bought?" bought":"")+(hasRec(b)?" rec":""),style:`--c:${c};--t:${ink(c)}`,title:`${b.title}, ${b.author}`,"aria-label":`${b.title}, ${b.author}, ${g}`+(hasRec(b)?", 추천":""),on:()=>openBook(b)},el("b",{style:`font-size:${Math.max(11,Math.min(15,15*(b.bought?14:15.5)/b.title.length))}px`},b.title),im||null);
+ const s=el("button",{class:"spine"+(im?" photo":face==="spine"&&Object.keys(IM).length?" std":"")+(cv?" cover"+(cu?"":" none"):"")+(b.bought?" bought":"")+(hasRec(b)?" rec":""),style:`--c:${c};--t:${ink(c)}`,title:`${b.title}, ${b.author}`,"aria-label":`${b.title}, ${b.author}, ${g}`+(hasRec(b)?", 추천":""),on:()=>openBook(b)},stack(b),im||null);
  if(cu){const i=pic(cu);i.onerror=()=>{i.remove();s.classList.add("none")};s.append(i)};
  return el("div",{class:"slot"+(pick&&pick!==g?" dim":"")},s)}
 function shelf(name,list){return el("section",{class:"shelf"+(list.length?"":" empty")},el("div",{class:"tag"},el("h3",{},name),el("span",{},list.length?list.length+"종":"")),el("div",{class:"row"},...(list.length?list.map(spine):["꽂힌 책 없음"])))}
