@@ -8,14 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-header.wrap{padding-block:56px 28px}
-header p{margin-top:14px;max-width:44em;color:var(--soft);font-size:1.06rem}
-#years{display:flex;gap:18px;margin-bottom:10px;font-size:1.1rem}#years a[aria-current]{color:var(--ink);font-weight:600;text-decoration:none}
-.bar{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between;padding:14px 0;border-top:2px solid var(--ink)}
+#top{position:sticky;top:0;z-index:5;background:var(--wall);border-bottom:2px solid var(--ink);padding:calc(14px + env(safe-area-inset-top)) 0 8px}
+#top h1{font-size:1.75rem;margin-right:auto}
+.line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+#sum{padding:22px 0 14px;max-width:44em;color:var(--soft);font-size:1.06rem}
+#years{display:flex;gap:14px;margin-right:auto}#top h1:has(+ #years:not([hidden])){margin-right:0}#years a[aria-current]{color:var(--ink);font-weight:600;text-decoration:none}
 .views{display:flex}
 .views button{background:none;border:1px solid var(--steel);margin-left:-1px;padding:7px 16px;min-height:42px}
 .views button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.keys{display:flex;flex-wrap:wrap;gap:4px}
+.keys{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0 -9px}
 .keys button{background:none;border:1px solid transparent;border-radius:3px;padding:5px 9px;min-height:36px;display:flex;align-items:center;gap:7px;font-size:.92rem}
 .keys button[aria-pressed=true]{border-color:var(--ink);background:var(--paper)}
 .keys i{width:10px;height:20px;flex:none}
@@ -71,17 +72,25 @@ footer.wrap{padding-block:48px 64px}footer{color:var(--soft);font-size:.92rem}
 .spine.cover.bought::after{height:9px}
 dialog .cv{float:right;width:92px;height:auto;margin:0 0 10px 14px}
 td .au{display:none}
-@media(max-width:640px){.wrap{padding-inline:16px}header.wrap{padding-block:36px 20px}.shelf{grid-template-columns:1fr}.shelf .tag{padding:22px 0 4px;display:flex;gap:10px;align-items:baseline}.months .tag{padding:22px 0 4px}
+@media(max-width:640px){.wrap{padding-inline:16px}#top{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:4px}#top h1{font-size:1.3rem}.line{gap:8px}#vw{order:3}
+ #face{width:auto}#face button{flex:none;white-space:nowrap;padding-inline:9px;font-size:.92rem}
+ #years{order:4;width:100%}
+ .keys{flex-wrap:nowrap;overflow-x:auto;margin:4px -16px 0;padding:0 12px;scrollbar-width:none}.keys::-webkit-scrollbar{display:none}.keys button{flex:none}
+ #sum{padding:16px 0 0;font-size:1rem}.shelf{grid-template-columns:1fr}.shelf .tag{padding:22px 0 4px;display:flex;gap:10px;align-items:baseline}.months .tag{padding:22px 0 4px}
  .months .shelf{grid-template-columns:1fr}
  td:nth-child(2),th:nth-child(2){display:none}td .au{display:block}th,td{padding:10px 8px}td:nth-child(3){white-space:normal}.views{width:100%}.views button{flex:1;padding-inline:6px}.keys{gap:2px}.keys button{min-height:44px;padding:5px 7px}.acts .btn{flex:1 1 auto;min-height:46px}.rec blockquote{font-size:1.15rem}h2{font-size:1.45rem}#recs{margin-top:48px;padding-top:44px}
  dialog{width:100%;max-width:100%;margin:auto 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto}
  .rec{gap:0 16px}  .row{padding:0 6px}}
+@media(max-width:359px){#top h1{font-size:1.1rem}#face button{padding-inline:6px;font-size:.86rem}}
+@media(max-height:480px){#top{position:static}}
 @media(prefers-reduced-motion:reduce){.spine{transition:none}}
 </style></head><body>
-<header class="wrap"><nav id="years" aria-label="연도" hidden></nav><h1 id="ttl"></h1><p id="sum"></p></header>
+<header id="top"><div class="wrap"><div class="line"><h1 id="ttl"></h1><nav id="years" aria-label="연도" hidden></nav>
+ <div class="views" id="vw" role="group" aria-label="보는 방법"><button data-v="month">달마다</button><button data-v="genre">분야마다</button><button data-v="list">목록</button></div>
+ <div class="views" id="face" role="group" aria-label="책 모양" hidden><button data-f="color">분야 색</button><button data-f="spine">책등</button><button data-f="cover">표지</button></div></div>
+ <div class="keys" id="keys" role="group" aria-label="분야 골라 보기"></div></div></header>
 <main><div class="wrap">
- <div class="bar"><div class="views" role="group" aria-label="보는 방법"><button data-v="month">달마다</button><button data-v="genre">분야마다</button><button data-v="list">목록</button></div><div class="views" id="face" role="group" aria-label="책 모양" hidden><button data-f="color">분야 색</button><button data-f="spine">책등</button><button data-f="cover">표지</button></div>
- <div class="keys" id="keys" role="group" aria-label="분야 골라 보기"></div></div>
+ <p id="sum"></p>
  <div id="stage"></div>
  <p class="how" id="how"></p>
 </div>
@@ -129,13 +138,14 @@ function spine(b){const g=G(b),c=color(g),im=face==="spine"&&IM[b.id],cv=face===
 function shelf(name,list){return el("section",{class:"shelf"+(list.length?"":" empty")},el("div",{class:"tag"},el("h3",{},name),el("span",{},list.length?list.length+"종":"")),el("div",{class:"row"},...(list.length?list.map(spine):["꽂힌 책 없음"])))}
 function draw(){
  document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
- $("#keys").replaceChildren(...used.map(g=>el("button",{"aria-pressed":String(pick===g),on:()=>{pick=pick===g?null:g;draw()}},el("i",{style:`background:${color(g)}`}),`${g} ${cnt(g)}`)));
+ const kx=$("#keys").scrollLeft;$("#keys").replaceChildren(...used.map(g=>el("button",{"aria-pressed":String(pick===g),on:()=>{pick=pick===g?null:g;draw();if(view!=='month')toTop()}},el("i",{style:`background:${color(g)}`}),`${g} ${cnt(g)}`)));
+ $("#keys").scrollLeft=kx;
  const st=$("#stage");st.className=view==="month"?"months"+(face==="cover"&&$("#face").dataset.on?" covers":""):"";
  if(view==="month"){const ms=by.map(b=>b.month).filter(Boolean),hi=Math.max(...ms),out=[];for(let m=1;m<=hi;m++)out.push(shelf(m+"월",by.filter(b=>b.month===m)));
   const no=by.filter(b=>!b.month);if(no.length)out.push(shelf("달 모름",no));st.replaceChildren(...out)}
  else if(view==="genre")st.replaceChildren(...used.filter(g=>!pick||g===pick).sort((a,b)=>cnt(b)-cnt(a)).map(g=>shelf(g,by.filter(b=>G(b)===g))));
  else{const t=el("table",{},el("thead",{},el("tr",{},...["책","저자","분야","읽은 달"].map(x=>el("th",{scope:"col"},x)))),el("tbody",{},...by.filter(b=>!pick||G(b)===pick).map(b=>el("tr",{},el("td",{},el("button",{on:()=>openBook(b)},b.title),b.sub?el("small",{},b.sub):null,el("small",{class:"au"},b.author)),el("td",{},b.author),el("td",{},G(b)),el("td",{},b.month?b.month+"월":"")))));st.replaceChildren(t)}
- $("#face").hidden=!$("#face").dataset.on||view==="list";document.querySelectorAll("#face button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===(face==="spine"&&!Object.keys(IM).length?"color":face)));fit();
+ $("#face").hidden=!$("#face").dataset.on||view==="list";document.querySelectorAll("#face button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===(face==="spine"&&!Object.keys(IM).length?"color":face)));fit();pad();
  $("#how").textContent=view==="list"?"":(face==="cover"||face==="spine"&&Object.keys(IM).length?"책 아래의 색 띠는 분야입니다. ":"")+"책 하나가 한 종입니다. 도서관 책은 반납한 달에 꽂았습니다."+(anyB?" 아래에 흰 띠지를 두른 책은 사서 읽은 책입니다.":"")+(anyR?" 책갈피가 꽂힌 책에는 추천 글이 있습니다.":"");
 }
 const url=b=>location.href.split(/[?#]/)[0]+"?y="+Y+"#"+b.id;
@@ -154,9 +164,11 @@ function openBook(b){const d=$("#dlg");d.style.setProperty("--c",color(G(b)));
 $("#dlg").addEventListener("close",()=>history.replaceState(null,"",location.pathname+location.search));
 $("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close()});
 const rs=by.filter(hasRec);if(rs.length){$("#recs").hidden=false;$("#reclist").append(...rs.map(b=>el("article",{class:"rec",style:`--c:${color(G(b))}`},el("i"),el("div",{},el("p",{class:"g"},G(b)),el("h3",{},b.title),el("p",{class:"g"},b.author),b.rec.one?el("blockquote",{},b.rec.one):null,notes(b),acts(b)))))}
-document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw();toTop()});
+function toTop(){scrollTo(0,0)}
+function pad(){const t=$('#top');document.documentElement.style.scrollPaddingTop=(getComputedStyle(t).position==='sticky'?t.offsetHeight+12:0)+'px'}
 function fromHash(){const b=by.find(x=>x.id===decodeURIComponent(location.hash.slice(1)));if(b)openBook(b)}
-draw();fromHash();spines();document.querySelectorAll("#face button").forEach(b=>b.onclick=()=>{face=b.dataset.f;draw()});document.fonts&&document.fonts.ready.then(fit);let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fit,120)});addEventListener("hashchange",fromHash);
+draw();fromHash();spines();document.querySelectorAll("#face button").forEach(b=>b.onclick=()=>{face=b.dataset.f;draw()});document.fonts&&document.fonts.ready.then(fit);let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{fit();pad()},120)});addEventListener("hashchange",fromHash);
 if(YS.length>1){$("#years").hidden=false;$("#years").append(...YS.map(y=>el("a",{href:"?y="+y,"aria-current":y===Y?"page":null},y+"년")))}
 }
 </script></body></html>
