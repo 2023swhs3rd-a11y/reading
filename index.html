@@ -62,6 +62,14 @@ footer.wrap{padding-block:48px 64px}footer{color:var(--soft);font-size:.92rem}
 .spine.photo b{display:none}.spine.photo img{display:block;height:232px;width:auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 .spine.photo.bought::after{height:9px;bottom:0}
 .src{margin-top:8px}
+.months.covers{align-items:start}.months.covers .tag{align-self:start;padding-top:22px}
+.spine.cover{width:98px;height:160px;min-height:0;max-height:none;padding:0;background:none;border-bottom:8px solid var(--c);border-radius:0;box-shadow:none;align-items:flex-end;margin-right:4px}
+.spine.cover img{display:block;width:98px;height:152px;object-fit:contain;object-position:bottom}
+.spine.cover b{display:none}
+.spine.cover.none{background:var(--c);align-items:center;padding:8px;border-bottom:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.spine.cover.none b{display:block;writing-mode:horizontal-tb;letter-spacing:-.02em;word-spacing:0;white-space:normal;line-height:1.4;font-size:14px!important;padding:0}
+.spine.cover.bought::after{height:9px}
+dialog .cv{float:right;width:92px;height:auto;margin:0 0 10px 14px}
 td .au{display:none}
 @media(max-width:640px){.wrap{padding-inline:16px}header.wrap{padding-block:36px 20px}.shelf{grid-template-columns:1fr}.shelf .tag{padding:22px 0 4px;display:flex;gap:10px;align-items:baseline}.months .tag{padding:22px 0 4px}
  .months .shelf{grid-template-columns:1fr}
@@ -72,14 +80,14 @@ td .au{display:none}
 </style></head><body>
 <header class="wrap"><nav id="years" aria-label="연도" hidden></nav><h1 id="ttl"></h1><p id="sum"></p></header>
 <main><div class="wrap">
- <div class="bar"><div class="views" role="group" aria-label="보는 방법"><button data-v="month">달마다</button><button data-v="genre">분야마다</button><button data-v="list">목록</button></div><button class="btn" id="face" hidden></button>
+ <div class="bar"><div class="views" role="group" aria-label="보는 방법"><button data-v="month">달마다</button><button data-v="genre">분야마다</button><button data-v="list">목록</button></div><div class="views" id="face" role="group" aria-label="책 모양" hidden><button data-f="color">분야 색</button><button data-f="spine">책등</button><button data-f="cover">표지</button></div>
  <div class="keys" id="keys" role="group" aria-label="분야 골라 보기"></div></div>
  <div id="stage"></div>
  <p class="how" id="how"></p>
 </div>
 <section id="recs" hidden><div class="wrap"><h2>권하고 싶은 책</h2><p class="lead">분야마다 골라 짧게 생각을 적었습니다.</p><div id="reclist"></div></div></section>
 </main>
-<footer class="wrap">책등을 누르면 책 정보가 열립니다.<p class="src" id="src" hidden>책등 이미지와 상품 정보: <a href="https://www.yes24.com" target="_blank" rel="noopener">예스24</a></p></footer>
+<footer class="wrap">책을 누르면 책 정보가 열립니다.<p class="src" id="src" hidden>책등·표지 이미지와 상품 정보: <a href="https://www.yes24.com" target="_blank" rel="noopener">예스24</a></p></footer>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div class="say" role="status" id="say"></div>
 <script src="years.js"></script><script src="config.js"></script>
@@ -104,27 +112,31 @@ if(!by.length){$("#sum").textContent="아직 꽂힌 책이 없습니다.";return
 const most=[...used].sort((a,b)=>cnt(b)-cnt(a))[0];
 $("#sum").textContent=`한 해 동안 ${by.length}종을 읽었습니다. 가장 많이 꽂힌 분야는 ${most}, ${cnt(most)}종입니다.`;
 const anyB=by.some(b=>b.bought),anyR=by.some(hasRec);
-let IM={},photo=true;
+let IM={},META={},face="spine";const ok=u=>/^https:\/\/([a-z0-9-]+\.)*yes24\.com\//.test(u||"");
+function pic(u,cls){const i=el("img",{src:u,alt:"",class:cls,loading:"lazy",referrerpolicy:"no-referrer"});return i}
 function fit(){document.querySelectorAll(".shelf:not(.empty) .row").forEach(r=>r.style.setProperty("--h",Math.max(...[...r.querySelectorAll(".spine")].map(s=>s.offsetHeight))+22+"px"))}
 async function spines(){if(!window.SPINE_API)return;let j;try{j=await(await fetch(window.SPINE_API+"?y="+Y)).json()}catch{return}
- const ok=u=>/^https:\/\/([a-z0-9-]+\.)*yes24\.com\//.test(u||"");
+ META=j;const hasC=by.some(b=>j[b.id]&&ok(j[b.id].c));if(Object.keys(j).length)$("#src").hidden=false;
+ $("#face [data-f=cover]").hidden=!hasC;if(hasC)showFace();
  await Promise.all(by.map(b=>{const x=j[b.id];if(!x||!ok(x.s))return;return new Promise(r=>{const i=new Image();i.referrerPolicy="no-referrer";i.alt="";
-  i.onload=()=>{if(i.naturalHeight/i.naturalWidth>=3.5)IM[b.id]={img:i,link:ok(x.l)?x.l:""};r()};i.onerror=r;setTimeout(r,12000);i.src=x.s})}));
- const n=Object.keys(IM).length;if(n){$("#src").hidden=false;$("#face").hidden=false;draw()}}
-function spine(b){const g=G(b),c=color(g),im=photo&&IM[b.id];
- const s=el("button",{class:"spine"+(im?" photo":"")+(b.bought?" bought":"")+(hasRec(b)?" rec":""),style:`--c:${c};--t:${ink(c)}`,title:`${b.title}, ${b.author}`,"aria-label":`${b.title}, ${b.author}, ${g}`+(hasRec(b)?", 추천":""),on:()=>openBook(b)},el("b",{style:`font-size:${Math.max(11,Math.min(15,15*(b.bought?14:15.5)/b.title.length))}px`},b.title),im?im.img:null);
+  i.onload=()=>{if(i.naturalHeight/i.naturalWidth>=3.5)IM[b.id]=i;r()};i.onerror=r;setTimeout(r,12000);i.src=x.s})}));
+ $("#face [data-f=spine]").hidden=!Object.keys(IM).length;if(Object.keys(IM).length)showFace();draw()}
+function showFace(){$("#face").dataset.on=1;$("#face").hidden=view==="list"}
+function spine(b){const g=G(b),c=color(g),im=face==="spine"&&IM[b.id],cv=face==="cover",cu=cv&&META[b.id]&&ok(META[b.id].c)?META[b.id].c:"";
+ const s=el("button",{class:"spine"+(im?" photo":"")+(cv?" cover"+(cu?"":" none"):"")+(b.bought?" bought":"")+(hasRec(b)?" rec":""),style:`--c:${c};--t:${ink(c)}`,title:`${b.title}, ${b.author}`,"aria-label":`${b.title}, ${b.author}, ${g}`+(hasRec(b)?", 추천":""),on:()=>openBook(b)},el("b",{style:`font-size:${Math.max(11,Math.min(15,15*(b.bought?14:15.5)/b.title.length))}px`},b.title),im||null);
+ if(cu){const i=pic(cu);i.onerror=()=>{i.remove();s.classList.add("none")};s.append(i)};
  return el("div",{class:"slot"+(pick&&pick!==g?" dim":"")},s)}
 function shelf(name,list){return el("section",{class:"shelf"+(list.length?"":" empty")},el("div",{class:"tag"},el("h3",{},name),el("span",{},list.length?list.length+"종":"")),el("div",{class:"row"},...(list.length?list.map(spine):["꽂힌 책 없음"])))}
 function draw(){
- document.querySelectorAll(".views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+ document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
  $("#keys").replaceChildren(...used.map(g=>el("button",{"aria-pressed":String(pick===g),on:()=>{pick=pick===g?null:g;draw()}},el("i",{style:`background:${color(g)}`}),`${g} ${cnt(g)}`)));
- const st=$("#stage");st.className=view==="month"?"months":"";
+ const st=$("#stage");st.className=view==="month"?"months"+(face==="cover"&&$("#face").dataset.on?" covers":""):"";
  if(view==="month"){const ms=by.map(b=>b.month).filter(Boolean),hi=Math.max(...ms),out=[];for(let m=1;m<=hi;m++)out.push(shelf(m+"월",by.filter(b=>b.month===m)));
   const no=by.filter(b=>!b.month);if(no.length)out.push(shelf("달 모름",no));st.replaceChildren(...out)}
  else if(view==="genre")st.replaceChildren(...used.filter(g=>!pick||g===pick).sort((a,b)=>cnt(b)-cnt(a)).map(g=>shelf(g,by.filter(b=>G(b)===g))));
  else{const t=el("table",{},el("thead",{},el("tr",{},...["책","저자","분야","읽은 달"].map(x=>el("th",{scope:"col"},x)))),el("tbody",{},...by.filter(b=>!pick||G(b)===pick).map(b=>el("tr",{},el("td",{},el("button",{on:()=>openBook(b)},b.title),b.sub?el("small",{},b.sub):null,el("small",{class:"au"},b.author)),el("td",{},b.author),el("td",{},G(b)),el("td",{},b.month?b.month+"월":"")))));st.replaceChildren(t)}
- $("#face").textContent=photo?"분야 색으로 보기":"실제 책등으로 보기";fit();
- $("#how").textContent=view==="list"?"":(photo&&Object.keys(IM).length?"실제 책등 아래의 색 띠는 분야입니다. ":"")+"책등 하나가 책 한 종입니다. 도서관 책은 반납한 달에 꽂았습니다."+(anyB?" 아래에 흰 띠지를 두른 책은 사서 읽은 책입니다.":"")+(anyR?" 책갈피가 꽂힌 책에는 추천 글이 있습니다.":"");
+ $("#face").hidden=!$("#face").dataset.on||view==="list";document.querySelectorAll("#face button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===(face==="spine"&&!Object.keys(IM).length?"color":face)));fit();
+ $("#how").textContent=view==="list"?"":(face==="cover"||face==="spine"&&Object.keys(IM).length?"책 아래의 색 띠는 분야입니다. ":"")+"책 하나가 한 종입니다. 도서관 책은 반납한 달에 꽂았습니다."+(anyB?" 아래에 흰 띠지를 두른 책은 사서 읽은 책입니다.":"")+(anyR?" 책갈피가 꽂힌 책에는 추천 글이 있습니다.":"");
 }
 const url=b=>location.href.split(/[?#]/)[0]+"?y="+Y+"#"+b.id;
 const text=b=>{const r=b.rec||{};return[`『${b.title}』 ${b.author}`,r.one,r.who&&`권하고 싶은 사람: ${r.who}`,r.q&&`읽고 남은 질문: ${r.q}`,r.pair&&`함께 읽을 책: ${r.pair}`,url(b)].filter(Boolean).join("\n")};
@@ -134,16 +146,17 @@ function acts(b){return el("div",{class:"acts"},el("button",{class:"btn",on:()=>
  navigator.share?el("button",{class:"btn",on:()=>navigator.share({title:b.title,text:text(b)}).catch(()=>{})},"보내기"):null)}
 function notes(b){const r=b.rec||{};return el("dl",{},...[["권하고 싶은 사람",r.who],["읽고 남은 질문",r.q],["함께 읽을 책",r.pair]].filter(x=>x[1]).flatMap(x=>[el("dt",{},x[0]),el("dd",{},x[1])]))}
 function openBook(b){const d=$("#dlg");d.style.setProperty("--c",color(G(b)));
- d.replaceChildren(...[el("h2",{id:"dt"},b.title),el("p",{class:"s"},b.sub||""),el("p",{},b.author),el("p",{class:"s"},[G(b),b.month&&b.month+"월에 읽음",b.vols>1&&b.vols+"권",b.bought&&"사서 읽은 책"].filter(Boolean).join(", ")),
+ const mt=META[b.id]||{},cp=ok(mt.c)?pic(mt.c,"cv"):null;if(cp)cp.onerror=()=>cp.remove();
+ d.replaceChildren(...[cp,el("h2",{id:"dt"},b.title),el("p",{class:"s"},b.sub||""),el("p",{},b.author),el("p",{class:"s"},[G(b),b.month&&b.month+"월에 읽음",b.vols>1&&b.vols+"권",b.bought&&"사서 읽은 책"].filter(Boolean).join(", ")),
  b.rec&&b.rec.one?el("blockquote",{},b.rec.one):null,notes(b),
- (()=>{const a=acts(b);a.append(el("a",{class:"btn",style:"text-decoration:none",target:"_blank",rel:"noopener",href:"https://search.naver.com/search.naver?query="+encodeURIComponent(b.title+" "+b.author+" 책")},"책 찾아보기"),el("button",{class:"btn main",on:()=>d.close()},"닫기"));if(IM[b.id]&&IM[b.id].link)a.prepend(el("a",{class:"btn",style:"text-decoration:none",target:"_blank",rel:"noopener",href:IM[b.id].link},"예스24에서 보기"));return a})()].filter(Boolean));
+ (()=>{const a=acts(b);a.append(el("a",{class:"btn",style:"text-decoration:none",target:"_blank",rel:"noopener",href:"https://search.naver.com/search.naver?query="+encodeURIComponent(b.title+" "+b.author+" 책")},"책 찾아보기"),el("button",{class:"btn main",on:()=>d.close()},"닫기"));if(ok(mt.l))a.prepend(el("a",{class:"btn",style:"text-decoration:none",target:"_blank",rel:"noopener",href:mt.l},"예스24에서 보기"));return a})()].filter(Boolean));
  if(!d.open)d.showModal();history.replaceState(null,"","#"+b.id)}
 $("#dlg").addEventListener("close",()=>history.replaceState(null,"",location.pathname+location.search));
 $("#dlg").addEventListener("click",e=>{if(e.target===$("#dlg"))$("#dlg").close()});
 const rs=by.filter(hasRec);if(rs.length){$("#recs").hidden=false;$("#reclist").append(...rs.map(b=>el("article",{class:"rec",style:`--c:${color(G(b))}`},el("i"),el("div",{},el("p",{class:"g"},G(b)),el("h3",{},b.title),el("p",{class:"g"},b.author),b.rec.one?el("blockquote",{},b.rec.one):null,notes(b),acts(b)))))}
-document.querySelectorAll(".views button").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;draw()});
 function fromHash(){const b=by.find(x=>x.id===decodeURIComponent(location.hash.slice(1)));if(b)openBook(b)}
-draw();fromHash();spines();$("#face").onclick=()=>{photo=!photo;draw()};document.fonts&&document.fonts.ready.then(fit);let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fit,120)});addEventListener("hashchange",fromHash);
+draw();fromHash();spines();document.querySelectorAll("#face button").forEach(b=>b.onclick=()=>{face=b.dataset.f;draw()});document.fonts&&document.fonts.ready.then(fit);let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(fit,120)});addEventListener("hashchange",fromHash);
 if(YS.length>1){$("#years").hidden=false;$("#years").append(...YS.map(y=>el("a",{href:"?y="+y,"aria-current":y===Y?"page":null},y+"년")))}
 }
 </script></body></html>
