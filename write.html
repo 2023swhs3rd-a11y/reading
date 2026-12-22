@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>생각 정리</title>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+header{padding:32px 0 20px}h1{font-size:2.1rem}header p{color:var(--soft);max-width:48em;margin-top:8px}
+.top{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.two{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start;padding-bottom:64px}
+.side{background:var(--paper);border:1px solid var(--line)}
+.side .f{padding:12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+#list{max-height:68vh;overflow:auto}
+#list button{display:grid;grid-template-columns:8px 1fr auto;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;align-items:center}
+#list button[aria-current=true]{background:#d9e4ec}
+#list i{height:28px}#list small{color:var(--soft);white-space:nowrap}
+.pane{background:var(--paper);border:1px solid var(--line);padding:24px}
+label{display:block;font-weight:600;margin-top:16px}label small{font-weight:400;color:var(--soft);display:block}
+input:not([type=checkbox]),select,textarea{width:100%;border:1px solid var(--steel);border-radius:3px;padding:9px 11px;background:#fff;font-weight:400;margin-top:4px}
+textarea{min-height:76px;resize:vertical}
+.g3{display:grid;grid-template-columns:1fr 1fr 110px;gap:0 12px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400}.chk input{width:20px;height:20px}.pub{font-weight:600}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+details{background:var(--paper);border:1px solid var(--line);padding:12px 16px;margin-bottom:20px}summary{cursor:pointer;font-weight:600}
+#back{display:none}
+@media(max-width:800px){#back{display:inline-block;margin-bottom:14px}.pane{padding:18px 16px;scroll-margin-top:8px}#list button{min-height:48px}.top .btn,.foot .btn{flex:1 1 auto;min-height:46px}h1{font-size:1.8rem}.two{grid-template-columns:1fr}#list{max-height:300px}.g3{grid-template-columns:1fr 1fr}.wrap{padding-inline:16px}}
+</style></head><body><div class="wrap">
+<header><h1>생각 정리</h1><label for="yr" style="margin:10px 0 4px">연도<select id="yr" style="width:auto;margin-left:10px"></select></label><p>적은 내용은 이 브라우저에만 저장됩니다. ‘공개’로 표시한 글만 공개용 파일에 들어갑니다. 받은 파일을 GitHub 저장소에 올리면 책장에 나타납니다.</p>
+<div class="top"><button class="btn main" id="pub">공개용 파일 받기</button><button class="btn" id="bak">전체 백업 받기</button><button class="btn" id="res">백업 불러오기</button><input type="file" id="file" accept=".json" hidden></div></header>
+<details id="addbox"><summary>사서 읽은 책 넣기</summary>
+<label for="paste">한 줄에 한 권씩 붙여 넣으세요<small>제목 / 저자 / 분야 / 읽은 달. 제목만 있어도 됩니다. 예: 책 제목 / 홍길동 / 문학 / 3</small></label>
+<textarea id="paste" rows="5"></textarea><div class="foot"><button class="btn main" id="add">책 넣기</button></div></details>
+<div class="two"><div class="side"><div class="f"><input id="q" aria-label="책 찾기" placeholder="제목이나 저자로 찾기"><select id="fg" aria-label="분야"></select></div><div id="list"></div></div>
+<form class="pane" id="form" onsubmit="return false"></form></div>
+</div><div class="say" role="status" id="say"></div>
+<script src="years.js"></script>
+<script>
+const YS=[...window.YEARS].sort((a,b)=>b-a),ask=+new URLSearchParams(location.search).get("y");
+const nx=YS[0]+1,Y=[nx,...YS].includes(ask)?ask:YS[0];
+const DEF=[["미스터리·범죄","#1d5cad"],["에세이·삶","#e3912a"],["문학","#7a2f8f"],["SF","#3fa58c"],["사회·경제·교육","#b32d2d"],["책·언어·글쓰기","#d8b01c"],["자연·과학","#2f7d32"],["건축·예술","#e0709c"]];
+if(Y===nx){window.READING={year:Y,genres:DEF,books:[]};run()}else{const sc=document.createElement("script");sc.src=Y+".js";sc.onload=run;document.body.append(sc)}
+function run(){
+const D=window.READING,$=s=>document.querySelector(s),KEY="reading"+D.year,names=D.genres.map(g=>g[0]),col=Object.fromEntries(D.genres);
+let S={edits:{},added:[],removed:[]},cur=null;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{}
+let tm;function say(m){$("#say").textContent=m;clearTimeout(tm);tm=setTimeout(()=>$("#say").textContent="",2800)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{say("이 브라우저에 저장하지 못했습니다. ‘전체 백업 받기’로 보관하세요")}}
+function all(){const base=D.books.map(b=>({...b,pub:!!b.rec})),ids=new Set(base.map(b=>b.id));
+ return[...base,...S.added.filter(b=>!ids.has(b.id))].filter(b=>!S.removed.includes(b.id)).map(b=>({...b,...(S.edits[b.id]||{})}))}
+function el(t,a={},...k){const e=document.createElement(t);for(const x in a)if(a[x]!=null&&a[x]!==false)e.setAttribute(x,a[x]===true?"":a[x]);e.append(...k);return e}
+const filled=b=>b.rec&&Object.values(b.rec).some(Boolean);
+function list(){const q=$("#q").value.trim().toLowerCase(),g=$("#fg").value;
+ const L=all().filter(b=>(!q||(b.title+b.author).toLowerCase().includes(q))&&(!g||(g==="*"?filled(b):(col[b.genre]?b.genre:"미분류")===g)));
+ $("#list").replaceChildren(...L.map(b=>{const e=el("button",{type:"button","aria-current":String(b.id===cur)},el("i",{style:`background:${col[b.genre]||"#8b979f"}`}),el("span",{},b.title),el("small",{},filled(b)?(b.pub?"공개":"나만 보기"):""));e.onclick=()=>{cur=b.id;const y=$("#list").scrollTop;list();$("#list").scrollTop=y;form();if(innerWidth<=800)$("#form").scrollIntoView()};return e}));
+ if(!L.length)$("#list").append(el("p",{style:"padding:16px"},"맞는 책이 없습니다. 찾는 말을 바꿔 보세요."))}
+function field(id,l,h,v,area){const i=el(area?"textarea":"input",{id});i.value=v||"";return el("label",{for:id},l,el("small",{},h),i)}
+function form(){const b=all().find(x=>x.id===cur),f=$("#form");if(!b){f.replaceChildren(el("p",{},"왼쪽에서 책을 고르면 생각을 적을 수 있습니다."));return}
+ const r=b.rec||{},gs=el("select",{id:"genre"},...[...names,"미분류"].map(n=>el("option",{},n)));gs.value=col[b.genre]?b.genre:"미분류";
+ const ms=el("select",{id:"month"},el("option",{value:""},"모름"),...Array.from({length:12},(_,i)=>el("option",{value:i+1},i+1+"월")));ms.value=b.month||"";
+ const au=el("input",{id:"author"});au.value=b.author;
+ const bo=el("input",{type:"checkbox",id:"bought"});bo.checked=b.bought;const pu=el("input",{type:"checkbox",id:"ispub"});pu.checked=!!b.pub;
+ const pl=el("input",{type:"checkbox",id:"plain"});pl.checked=!!b.plain;const is=el("input",{id:"isbn",inputmode:"numeric"});is.value=b.isbn||"";
+ const rm=el("button",{class:"btn",type:"button"},"목록에서 빼기");rm.onclick=()=>{if(rm.dataset.ok){S.removed.push(b.id);cur=null;save();list();form();say("목록에서 뺐습니다")}else{rm.dataset.ok=1;rm.textContent="한 번 더 누르면 뺍니다"}};
+ const bk=el("button",{class:"btn",type:"button",id:"back"},"책 목록으로");bk.onclick=()=>$("#q").scrollIntoView({block:"center"});
+ f.replaceChildren(bk,el("h2",{},b.title),el("div",{class:"g3"},el("label",{},"저자",au),el("label",{},"분야",gs),el("label",{},"읽은 달",ms)),el("label",{class:"chk"},bo,"사서 읽은 책"),
+ el("details",{style:"margin-top:14px;margin-bottom:0"},el("summary",{},"책등 이미지가 다르게 나올 때"),el("label",{},"ISBN",el("small",{},"책 뒤표지의 13자리 숫자를 적으면 그 판본의 책등을 찾습니다."),is),el("label",{class:"chk"},pl,"이 책은 색 책등으로 보이기")),
+ field("one","한 줄 추천","이 책을 왜 권하고 싶은가요?",r.one,1),field("who","권하고 싶은 사람","어떤 상황의 누구에게 맞을까요?",r.who),field("rq","읽고 남은 질문","덮고 나서도 생각나는 물음을 적어 보세요.",r.q,1),field("pair","함께 읽을 책","나란히 읽으면 좋은 책이 있나요?",r.pair),
+ el("label",{class:"chk pub"},pu,"이 글 공개하기"),el("div",{class:"foot"},rm));
+ f.oninput=()=>{S.edits[b.id]={author:au.value,genre:gs.value,month:+ms.value||null,bought:bo.checked,isbn:is.value.replace(/\D/g,"")||undefined,plain:pl.checked||undefined,pub:pu.checked,rec:{one:$("#one").value.trim(),who:$("#who").value.trim(),q:$("#rq").value.trim(),pair:$("#pair").value.trim()}};save();list()}}
+const norm=s=>s.replace(/\s/g,"").toLowerCase();
+$("#add").onclick=()=>{const have=new Set(all().map(b=>norm(b.title)));let n=0,d=0,u=0;
+ for(const line of $("#paste").value.split("\n")){if(!line.trim())continue;const p=line.split(/\t|\s*\/\s*|\s*\|\s*/).map(x=>x.trim());if(!p[0])continue;if(have.has(norm(p[0]))){d++;continue}
+  const m=parseInt(p[3]),g=names.find(x=>p[2]&&(x===p[2]||x.split("·").includes(p[2])))||"미분류";if(g==="미분류")u++;
+  have.add(norm(p[0]));S.added.push({id:"p"+Date.now().toString(36)+n,title:p[0],sub:"",author:p[1]||"",genre:g,month:m>=1&&m<=12?m:null,vols:1,bought:true});n++}
+ if(n)$("#paste").value="";save();list();say(`${n}권을 넣었습니다`+(d?`. 이미 있는 책 ${d}권은 건너뛰었습니다`:"")+(u?`. ${u}권은 분야를 골라 주세요`:""))};
+function down(name,t){const a=el("a",{download:name,href:URL.createObjectURL(new Blob([t],{type:"text/plain;charset=utf-8"}))});document.body.append(a);a.click();a.remove()}
+$("#pub").onclick=()=>{let n=0;const books=all().map(b=>{const{pub,rec,...o}=b;if(pub&&filled(b)){o.rec=rec;n++}return o});
+ down(Y+".js","window.READING = "+JSON.stringify({year:D.year,genres:D.genres,books},null,1)+";\n");if(!YS.includes(Y))setTimeout(()=>down("years.js","window.YEARS = "+JSON.stringify([Y,...YS])+";\n"),600);
+ say(`책 ${books.length}종, 공개 글 ${n}편을 담았습니다`+(YS.includes(Y)?"":". years.js도 함께 올리세요"))};
+$("#bak").onclick=()=>down(`reading${D.year}-backup.json`,JSON.stringify(S,null,1));
+$("#res").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(!j.edits||!Array.isArray(j.added)||!Array.isArray(j.removed))throw 0;S=j;save();cur=null;list();form();say("백업을 불러왔습니다")}catch{say("백업 파일이 아닙니다. reading"+D.year+"-backup.json을 골라 주세요")}};
+$("#fg").append(el("option",{value:""},"모든 분야"),el("option",{value:"*"},"글을 쓴 책"),...[...names,"미분류"].map(n=>el("option",{},n)));
+$("#q").oninput=$("#fg").onchange=list;list();form();
+$("#yr").append(...[nx,...YS].map(y=>el("option",{value:y},y+"년"+(y===nx?" (새로 만들기)":""))));$("#yr").value=Y;$("#yr").onchange=()=>location.search="?y="+$("#yr").value;
+}
+</script></body></html>
