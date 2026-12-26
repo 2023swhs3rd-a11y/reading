@@ -106,7 +106,7 @@ td .au{display:none}
 <script src="years.js"></script><script src="config.js"></script>
 <script>
 const YS=[...window.YEARS].sort((a,b)=>b-a),ask=+new URLSearchParams(location.search).get("y");
-const Y=YS.includes(ask)?ask:YS[0],sc=document.createElement("script");sc.src=Y+".js";sc.onload=run;
+const Y=YS.includes(ask)?ask:YS[0],sc=document.createElement("script");sc.src=Y+".js?v="+Math.floor(Date.now()/60000);sc.onload=run;
 sc.onerror=()=>document.querySelector("#sum").textContent=Y+".js 파일을 찾지 못했습니다. 저장소에 올렸는지 확인하세요.";document.body.append(sc);
 function run(){
 const D=window.READING,$=s=>document.querySelector(s);

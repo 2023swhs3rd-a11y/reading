@@ -38,7 +38,7 @@ details{background:var(--paper);border:1px solid var(--line);padding:12px 16px;m
 const YS=[...window.YEARS].sort((a,b)=>b-a),ask=+new URLSearchParams(location.search).get("y");
 const nx=YS[0]+1,Y=[nx,...YS].includes(ask)?ask:YS[0];
 const DEF=[["미스터리·범죄","#1d5cad"],["에세이·삶","#e3912a"],["문학","#7a2f8f"],["SF","#3fa58c"],["사회·경제·교육","#b32d2d"],["책·언어·글쓰기","#d8b01c"],["자연·과학","#2f7d32"],["건축·예술","#e0709c"]];
-if(Y===nx){window.READING={year:Y,genres:DEF,books:[]};run()}else{const sc=document.createElement("script");sc.src=Y+".js";sc.onload=run;document.body.append(sc)}
+if(Y===nx){window.READING={year:Y,genres:DEF,books:[]};run()}else{const sc=document.createElement("script");sc.src=Y+".js?v="+Math.floor(Date.now()/60000);sc.onload=run;document.body.append(sc)}
 function run(){
 const D=window.READING,$=s=>document.querySelector(s),KEY="reading"+D.year,names=D.genres.map(g=>g[0]),col=Object.fromEntries(D.genres);
 let S={edits:{},added:[],removed:[]},cur=null;
