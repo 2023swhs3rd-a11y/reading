@@ -564,6 +564,76 @@ window.READING = {
    "month": 1,
    "vols": 1,
    "bought": false
+  },
+  {
+   "id": "p01",
+   "title": "먼저 온 미래",
+   "sub": "",
+   "author": "장강명",
+   "genre": "사회·경제·교육",
+   "month": 9,
+   "vols": 1,
+   "bought": true
+  },
+  {
+   "id": "p02",
+   "title": "세계에 속한다는 것",
+   "sub": "아이들은 무엇을 배우며 어떻게 어른이 되는가",
+   "author": "조은주",
+   "genre": "사회·경제·교육",
+   "month": 9,
+   "vols": 1,
+   "bought": true
+  },
+  {
+   "id": "p03",
+   "title": "가호",
+   "sub": "",
+   "author": "무라카미 하루키",
+   "genre": "문학",
+   "month": 11,
+   "vols": 1,
+   "bought": true
+  },
+  {
+   "id": "p04",
+   "title": "말뚝들",
+   "sub": "",
+   "author": "김홍",
+   "genre": "문학",
+   "month": 1,
+   "vols": 1,
+   "bought": true
+  },
+  {
+   "id": "p05",
+   "title": "소유하기, 소유되기",
+   "sub": "",
+   "author": "율라 비스",
+   "genre": "에세이·삶",
+   "month": 7,
+   "vols": 1,
+   "bought": true
+  },
+  {
+   "id": "p06",
+   "title": "오래된 물건에 진심",
+   "sub": "",
+   "author": "박찬용",
+   "genre": "에세이·삶",
+   "month": 6,
+   "vols": 1,
+   "bought": true
+  },
+  {
+   "id": "p07",
+   "title": "우리 아이들",
+   "sub": "빈부격차는 어떻게 미래 세대를 파괴하는가",
+   "author": "로버트 퍼트넘",
+   "genre": "사회·경제·교육",
+   "month": 11,
+   "vols": 1,
+   "bought": true
   }
  ]
 };
