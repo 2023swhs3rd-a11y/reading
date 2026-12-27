@@ -26,7 +26,7 @@ details{background:var(--paper);border:1px solid var(--line);padding:12px 16px;m
 @media(max-width:800px){#back{display:inline-block;margin-bottom:14px}.pane{padding:18px 16px;scroll-margin-top:8px}#list button{min-height:48px}.top .btn,.foot .btn{flex:1 1 auto;min-height:46px}h1{font-size:1.8rem}.two{grid-template-columns:1fr}#list{max-height:300px}.g3{grid-template-columns:1fr 1fr}.wrap{padding-inline:16px}}
 </style></head><body><div class="wrap">
 <header><h1>생각 정리</h1><label for="yr" style="margin:10px 0 4px">연도<select id="yr" style="width:auto;margin-left:10px"></select></label><p>적은 내용은 이 브라우저에만 저장됩니다. ‘공개’로 표시한 글만 공개용 파일에 들어갑니다. 받은 파일을 GitHub 저장소에 올리면 책장에 나타납니다.</p>
-<div class="top"><button class="btn main" id="pub">공개용 파일 받기</button><button class="btn" id="bak">전체 백업 받기</button><button class="btn" id="res">백업 불러오기</button><input type="file" id="file" accept=".json" hidden></div></header>
+<div class="top"><button class="btn main" id="pub">공개용 파일 받기</button><button class="btn" id="bak">전체 백업 받기</button><button class="btn" id="res">백업 불러오기</button><a class="btn" style="text-decoration:none" id="topick" href="pick.html">추천 4권 이미지 만들기</a><input type="file" id="file" accept=".json" hidden></div></header>
 <details id="addbox"><summary>사서 읽은 책 넣기</summary>
 <label for="paste">한 줄에 한 권씩 붙여 넣으세요<small>제목 / 저자 / 분야 / 읽은 달. 제목만 있어도 됩니다. 예: 책 제목 / 홍길동 / 문학 / 3</small></label>
 <textarea id="paste" rows="5"></textarea><div class="foot"><button class="btn main" id="add">책 넣기</button></div></details>
@@ -82,6 +82,7 @@ $("#res").onclick=()=>$("#file").click();
 $("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(!j.edits||!Array.isArray(j.added)||!Array.isArray(j.removed))throw 0;S=j;save();cur=null;list();form();say("백업을 불러왔습니다")}catch{say("백업 파일이 아닙니다. reading"+D.year+"-backup.json을 골라 주세요")}};
 $("#fg").append(el("option",{value:""},"모든 분야"),el("option",{value:"*"},"글을 쓴 책"),...[...names,"미분류"].map(n=>el("option",{},n)));
 $("#q").oninput=$("#fg").onchange=list;list();form();
+$("#topick").href="pick.html?y="+(YS.includes(Y)?Y:YS[0]);
 $("#yr").append(...[nx,...YS].map(y=>el("option",{value:y},y+"년"+(y===nx?" (새로 만들기)":""))));$("#yr").value=Y;$("#yr").onchange=()=>location.search="?y="+$("#yr").value;
 }
 </script></body></html>
