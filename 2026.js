@@ -634,6 +634,16 @@ window.READING = {
    "month": 11,
    "vols": 1,
    "bought": true
+  },
+  {
+   "id": "p08",
+   "title": "생업",
+   "sub": "은유 인터뷰집, 그 징하고도 찡한 노동의 표정들",
+   "author": "은유",
+   "genre": "사회·경제·교육",
+   "month": 6,
+   "vols": 1,
+   "bought": true
   }
  ]
 };
